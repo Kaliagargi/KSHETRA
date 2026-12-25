@@ -1,0 +1,74 @@
+[project]
+name = "kshetra-workspace"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["soil-model", "kshetra-training", "kshetra-backend"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+soil-model = { workspace = true }
+kshetra-training = { workspace = true }
+kshetra-backend = { workspace = true }
+
+[tool.uv.workspace]
+members = ["soil_model", "training", "backend"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "B008"]
+
+[tool.mypy]
+strict = true
+python_version = "3.13"
+mypy_path = "soil_model/src:training/src:backend/src"
+explicit_package_bases = true
+namespace_packages = true
+
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "shapely.*", "pyproj.*", "tifffile.*", "boto3.*", "botocore.*", "xarray.*", "joblib.*", "s3fs.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["soil_model/tests", "training/tests", "backend/tests"]
+addopts = "-q"
+markers = ["database: needs PostgreSQL with PostGIS"]
+
+[tool.importlinter]
+root_packages = ["kshetra", "soil_model", "training"]
+
+[[tool.importlinter.contracts]]
+name = "domain uses only the standard library and soil_model types"
+type = "forbidden"
+source_modules = ["kshetra.domain"]
+forbidden_modules = ["kshetra.services", "kshetra.adapters", "kshetra.api", "kshetra.worker"]
+
+[[tool.importlinter.contracts]]
+name = "services do not know about the web, SQL or AWS"
+type = "forbidden"
+source_modules = ["kshetra.services"]
+forbidden_modules = ["kshetra.adapters", "kshetra.api", "kshetra.worker", "kshetra.bootstrap"]
+
+[[tool.importlinter.contracts]]
+name = "adapters do not call services or the api"
+type = "forbidden"
+source_modules = ["kshetra.adapters"]
+forbidden_modules = ["kshetra.services", "kshetra.api", "kshetra.worker", "kshetra.bootstrap"]
+
+[[tool.importlinter.contracts]]
+name = "soil_model is independent"
+type = "forbidden"
+source_modules = ["soil_model"]
+forbidden_modules = ["kshetra", "training"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9", "pytest-cov>=6", "ruff>=0.17", "mypy>=2", "import-linter>=2", "moto>=5",
+  "pandas-stubs", "types-PyYAML",
+]

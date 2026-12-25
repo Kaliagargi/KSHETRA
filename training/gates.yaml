@@ -1,0 +1,10 @@
+# Proposed limits. The research centre should agree to them before the first sample is taken.
+gates:
+  - {name: beats the water balance at 5 cm, depth_cm: 5, sites: warm, score: gain_low, is: ">", limit: 0}
+  - {name: beats the water balance at 10 cm, depth_cm: 10, sites: warm, score: gain_low, is: ">", limit: 0}
+  - {name: beats the water balance at 20 cm, depth_cm: 20, sites: warm, score: gain_low, is: ">", limit: 0}
+  - {name: dry is right at 20 cm, depth_cm: 20, sites: warm, score: dry_is_right, is: ">=", limit: 0.75}
+  - {name: dry days caught at 20 cm, depth_cm: 20, sites: all, score: dry_days_caught, is: ">=", limit: 0.60}
+  - {name: range is not too narrow at 20 cm, depth_cm: 20, sites: all, score: range_coverage, is: ">=", limit: 0.75}
+  - {name: range is not too wide at 20 cm, depth_cm: 20, sites: all, score: range_coverage, is: "<=", limit: 0.85}
+  - {name: tested on Indian samples, depth_cm: 20, sites: india, score: gain_low, is: ">=", limit: 0}

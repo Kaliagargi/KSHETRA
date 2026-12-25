@@ -1,0 +1,14 @@
+# Does a separate dry detector catch more dry days without more false alarms?
+name: experiment-01-dry-classifier
+seed: 42
+depths_cm: [5, 10, 20, 50, 100]
+train_years: [2011, 2021]
+test_years: [2022, 2025]
+folds: {count: 5, min_km: 100}
+clean: {min_theta: 0.0, max_theta: 0.75, max_jump: 0.35, min_soil_temp_c: 1.0, min_days: 730, min_range: 0.05}
+search: {trials: 40, trees: [150, 500], min_leaf: [10, 100], max_features: [0.2, 0.5]}
+dry_limit: 30
+dry_classifier: true
+every_nth_day: 5
+warm_site_c: 17
+elevation_m: 200

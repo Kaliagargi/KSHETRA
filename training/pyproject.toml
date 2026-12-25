@@ -1,0 +1,23 @@
+[project]
+name = "kshetra-training"
+version = "0.1.0"
+description = "Offline training for the soil dryness model. Nothing downloads or trains without --approved"
+requires-python = ">=3.13"
+dependencies = ["soil-model", "scikit-learn>=1.8", "pyarrow>=21", "pyyaml>=6", "httpx>=0.28", "boto3>=1.40"]
+
+[project.optional-dependencies]
+weather = ["xarray>=2025.1", "zarr>=3", "s3fs>=2025.1"]
+legacy = ["joblib>=1.5"]
+
+[project.scripts]
+training = "training.cli:main"
+
+[tool.uv.sources]
+soil-model = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/training"]
