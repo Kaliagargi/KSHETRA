@@ -1,0 +1,5 @@
+# The same bytes on every computer. Without this, Git on Windows would change the model files
+# and the app would refuse them.
+* text=auto eol=lf
+models/** -text
+*.npz binary
