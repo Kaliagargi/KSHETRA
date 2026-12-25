@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -35,7 +36,7 @@ def add_demo_users() -> None:
             _, password = add_user(deps, None, username, name, role, "en", None)
             print(f"{username} {password}")
         except NameTaken:
-            print(f"{username} exists already")
+            print(f"{username} exists already", file=sys.stderr)
 
 
 def openapi_text() -> str:

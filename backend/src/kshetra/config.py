@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -17,7 +18,7 @@ class Env(StrEnum):
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=None, extra="ignore")
+    model_config = SettingsConfigDict(extra="ignore", env_ignore_empty=True)
 
     app_env: Env
     app_base_url: str
@@ -85,6 +86,21 @@ class Settings(BaseSettings):
         return self
 
 
+def read_parameters(path: str) -> dict[str, str]:
+    """Secrets from AWS Parameter Store: /kshetra/api/csrf_secret becomes csrf_secret.
+
+    A parameter with the text "unset" is one that nobody has filled in yet.
+    """
+    import boto3
+
+    pages = boto3.client("ssm").get_paginator("get_parameters_by_path")
+    found = [
+        p for page in pages.paginate(Path=path, WithDecryption=True) for p in page["Parameters"]
+    ]
+    return {p["Name"].rsplit("/", 1)[1]: p["Value"] for p in found if p["Value"] != "unset"}
+
+
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+    path = os.environ.get("PARAMETER_PATH")
+    return Settings(**(read_parameters(path) if path else {}))  # type: ignore[arg-type]

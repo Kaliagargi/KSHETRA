@@ -1,0 +1,72 @@
+# The whole app on one laptop: docker compose up --build
+# Needs no account and no key. See docs/run-locally.md.
+x-backend: &backend
+  build: { context: ., dockerfile: backend/Dockerfile, target: local }
+  image: kshetra-backend
+  environment: &settings
+    APP_ENV: local
+    APP_BASE_URL: http://localhost:3000
+    DATABASE_HOST: database
+    DATABASE_USER: kshetra_api
+    # Only for this laptop. Online, the real values are made by Terraform and kept encrypted.
+    CSRF_SECRET: local-only-local-only-local-only-local-only
+    LOCAL_DATA_KEY: bG9jYWwtb25seS1sb2NhbC1vbmx5LWxvY2FsLW9ubHk=
+    LOCAL_FOLDER: /data
+    MODEL_FOLDER: /app/models/v0.1
+    USE_TEST_WEATHER: ${USE_TEST_WEATHER:-false}
+    COPERNICUS_CLIENT_ID: ${COPERNICUS_CLIENT_ID:-}
+    COPERNICUS_CLIENT_SECRET: ${COPERNICUS_CLIENT_SECRET:-}
+    LANGSEARCH_API_KEY: ${LANGSEARCH_API_KEY:-}
+  volumes: [data:/data]
+
+services:
+  database:
+    image: postgis/postgis:16-3.5
+    environment:
+      POSTGRES_USER: owner
+      POSTGRES_DB: postgres
+      # No password, because this database cannot be reached from outside these containers.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -U owner -d postgres -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
+  prepare:
+    <<: *backend
+    environment:
+      <<: *settings
+      MIGRATION_DATABASE_URL: postgresql+psycopg://owner@database/postgres
+    command: >
+      sh -c "alembic -c backend/alembic.ini upgrade head &&
+      python -m kshetra.manage demo-users >> /data/demo-passwords.txt &&
+      cat /data/demo-passwords.txt"
+    depends_on:
+      database: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    command: uvicorn kshetra.api.main:app --host 0.0.0.0 --port 8000 --no-access-log
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+
+  worker:
+    <<: *backend
+    environment: { <<: *settings, DATABASE_USER: kshetra_worker }
+    command: python -m kshetra.worker.main
+    depends_on:
+      prepare: { condition: service_completed_successfully }
+
+  web:
+    build: { context: web, target: local }
+    image: kshetra-web
+    environment:
+      LOCAL_API_URL: http://api:8000
+      MAP_STYLE_URL: ${MAP_STYLE_URL-https://tiles.openfreemap.org/styles/liberty}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+volumes:
+  database:
+  data:

@@ -25,7 +25,7 @@ from kshetra.adapters.satellite.copernicus import Copernicus
 from kshetra.adapters.search.langsearch import LangSearch, is_trusted
 from kshetra.adapters.weather.open_meteo import OpenMeteo
 from kshetra.api.app import create_app
-from kshetra.config import Settings
+from kshetra.config import Settings, read_parameters
 from kshetra.domain.crop_lookup import build_queries, clean_crop_name
 from kshetra.domain.errors import CropNameInvalid, NotLoggedIn
 from kshetra.domain.seasons import latest_period
@@ -259,3 +259,10 @@ def test_no_agreement_number_under_ten_pairs() -> None:
     pairs = [(float(i), float(i)) for i in range(10)]
     assert rank_agreement(pairs[:9]) is None
     assert rank_agreement(pairs) == 1.0
+
+
+def test_secrets_come_from_the_parameter_store(aws: Any) -> None:
+    ssm = boto3.client("ssm", region_name=REGION)
+    for name, value in (("csrf_secret", "s"), ("langsearch_api_key", "unset")):
+        ssm.put_parameter(Name=f"/kshetra/api/{name}", Value=value, Type="SecureString")
+    assert read_parameters("/kshetra/api/") == {"csrf_secret": "s"}
