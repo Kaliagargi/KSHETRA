@@ -161,9 +161,9 @@ def test_locked_values_belong_to_one_user(aws: Any) -> None:
 def test_files_and_queue(aws: Any) -> None:
     location = {"LocationConstraint": REGION}
     boto3.client("s3", region_name=REGION).create_bucket(
-        Bucket="b", CreateBucketConfiguration=location
+        Bucket="kshetra-files", CreateBucketConfiguration=location
     )
-    files = S3Files("b", REGION)
+    files = S3Files("kshetra-files", REGION)
     files.write("fields/1/a", b"one")
     files.write("fields/2/a", b"two")
     files.delete("fields/1/")
