@@ -232,6 +232,14 @@ def test_online_settings_refuse_local_ones() -> None:
             Settings(**(ONLINE | bad))
 
 
+def test_the_worker_needs_no_login_secrets() -> None:
+    worker = {"program": "worker", "csrf_secret": ""}
+    secrets = {k: None for k in ONLINE if k.startswith(("cognito", "origin", "app_data"))}
+    assert Settings(**(ONLINE | worker | secrets))
+    with pytest.raises(ValidationError):
+        Settings(**(ONLINE | worker | {"data_bucket": None}))
+
+
 def test_online_only_cloudfront_gets_in_and_there_is_no_local_login(world: World) -> None:
     app = TestClient(create_app(Settings(**ONLINE), world.deps), follow_redirects=False)
     assert app.get("/health").status_code == 200

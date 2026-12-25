@@ -17,10 +17,16 @@ class Env(StrEnum):
     PILOT = "pilot"
 
 
+class Program(StrEnum):
+    API = "api"
+    WORKER = "worker"  # also the daily planner
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore", env_ignore_empty=True)
 
     app_env: Env
+    program: Program = Program.API
     app_base_url: str
     project_name: str = "Kshetra"
     centre_name: str = "Kshetra Demo Research Centre"
@@ -34,7 +40,7 @@ class Settings(BaseSettings):
     database_ssl_root_cert: str = "system"
     database_connect_timeout_s: int = 8
 
-    csrf_secret: SecretStr
+    csrf_secret: SecretStr = SecretStr("")
     origin_secret: SecretStr | None = None
     old_origin_secret: SecretStr | None = None
 
@@ -68,14 +74,17 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _complete(self) -> Self:
-        if len(self.csrf_secret.get_secret_value()) < 32:
+        is_api = self.program is Program.API
+        if is_api and len(self.csrf_secret.get_secret_value()) < 32:
             raise ValueError("CSRF_SECRET must have at least 32 characters")
         if self.is_local:
             return self
-        needed = (
-            "origin_secret", "cognito_pool_id", "cognito_client_id", "cognito_client_secret",
-            "cognito_domain", "job_queue_url", "data_bucket", "app_data_key_id",
-        )  # fmt: skip
+        needed = ["job_queue_url", "data_bucket"]
+        if is_api:
+            needed += [
+                "origin_secret", "cognito_pool_id", "cognito_client_id",
+                "cognito_client_secret", "cognito_domain", "app_data_key_id",
+            ]  # fmt: skip
         missing = [n.upper() for n in needed if getattr(self, n) is None]
         if missing:
             raise ValueError(f"missing settings: {', '.join(missing)}")

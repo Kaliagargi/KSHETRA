@@ -1,0 +1,32 @@
+# Only a person can start this, and only after approval in the `pilot` environment.
+name: Release
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # a short-lived AWS login; no key is stored
+
+concurrency: { group: release }
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm # the same kind of processor as online
+    timeout-minutes: 60
+    environment: pilot
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      DATABASE_HOST: ${{ vars.DATABASE_HOST }}
+      IMAGE_STORE: ${{ vars.IMAGE_STORE }}
+      STATIC_BUCKET: ${{ vars.STATIC_BUCKET }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - uses: docker/setup-buildx-action@v3
+      - run: infra/push-images.sh "$IMAGE_STORE" "${{ github.sha }}-${{ github.run_attempt }}"
+      - run: infra/release.sh "${{ github.sha }}-${{ github.run_attempt }}"

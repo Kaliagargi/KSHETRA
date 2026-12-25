@@ -25,11 +25,12 @@ def _worker() -> Worker:
 
 def handle(event: dict[str, Any], _context: Any = None) -> dict[str, Any]:
     """Messages from the queue. Only the ones listed in the answer are delivered again."""
+    worker = _worker()  # also with no messages, so a release can check that it starts
     failed = []
     for record in event["Records"]:
         request_id.set(record["messageId"])
         try:
-            _worker().run_job(UUID(json.loads(record["body"])["job_id"]))
+            worker.run_job(UUID(json.loads(record["body"])["job_id"]))
         except RetryLater:
             failed.append({"itemIdentifier": record["messageId"]})
         except Exception:
