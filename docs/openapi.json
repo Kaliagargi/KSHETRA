@@ -1,0 +1,3185 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Kshetra",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/v1/auth/login": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Login",
+    "operationId": "login_api_v1_auth_login_get",
+    "parameters": [
+     {
+      "name": "next",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "/fields",
+       "title": "Next"
+      }
+     }
+    ],
+    "responses": {
+     "303": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/callback": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Callback",
+    "operationId": "callback_api_v1_auth_callback_get",
+    "parameters": [
+     {
+      "name": "state",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "State"
+      }
+     },
+     {
+      "name": "code",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Code"
+      }
+     },
+     {
+      "name": "error",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "Error"
+      }
+     }
+    ],
+    "responses": {
+     "303": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "Logout",
+    "operationId": "logout_api_v1_auth_logout_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LogoutOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me": {
+   "get": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Get Me",
+    "operationId": "get_me_api_v1_me_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Delete Me",
+    "description": "The username must be typed again, because this cannot be undone.",
+    "operationId": "delete_me_api_v1_me_delete",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeleteMe"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/settings": {
+   "patch": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Change Settings",
+    "operationId": "change_settings_api_v1_me_settings_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SettingsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/export": {
+   "get": {
+    "tags": [
+     "me"
+    ],
+    "summary": "Export",
+    "operationId": "export_api_v1_me_export_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Export Api V1 Me Export Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields": {
+   "get": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "List Fields",
+    "operationId": "list_fields_api_v1_fields_get",
+    "parameters": [
+     {
+      "name": "page",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 1000,
+       "minimum": 0,
+       "default": 0,
+       "title": "Page"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/FieldRow"
+         },
+         "title": "Response List Fields Api V1 Fields Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Create Field",
+    "operationId": "create_field_api_v1_fields_post",
+    "parameters": [
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 8,
+       "maxLength": 80,
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}": {
+   "get": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Get Field",
+    "operationId": "get_field_api_v1_fields__field_id__get",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FieldOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Change Field",
+    "operationId": "change_field_api_v1_fields__field_id__patch",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FieldChange"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Delete Field",
+    "operationId": "delete_field_api_v1_fields__field_id__delete",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}/share": {
+   "put": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Share Field",
+    "operationId": "share_field_api_v1_fields__field_id__share_put",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ShareIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Stop Sharing",
+    "operationId": "stop_sharing_api_v1_fields__field_id__share_delete",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}/sowing-date": {
+   "post": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Confirm Sowing",
+    "operationId": "confirm_sowing_api_v1_fields__field_id__sowing_date_post",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SowingIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}/irrigations": {
+   "get": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "List Irrigations",
+    "operationId": "list_irrigations_api_v1_fields__field_id__irrigations_get",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/IrrigationOut"
+         },
+         "title": "Response List Irrigations Api V1 Fields  Field Id  Irrigations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Add Irrigation",
+    "operationId": "add_irrigation_api_v1_fields__field_id__irrigations_post",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     },
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 8,
+       "maxLength": 80,
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/IrrigationIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}/predictions": {
+   "post": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Request Prediction",
+    "operationId": "request_prediction_api_v1_fields__field_id__predictions_post",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     },
+     {
+      "name": "Idempotency-Key",
+      "in": "header",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 8,
+       "maxLength": 80,
+       "title": "Idempotency-Key"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/fields/{field_id}/predictions/latest": {
+   "get": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Latest Prediction",
+    "operationId": "latest_prediction_api_v1_fields__field_id__predictions_latest_get",
+    "parameters": [
+     {
+      "name": "field_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Field Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PredictionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/jobs/{job_id}": {
+   "get": {
+    "tags": [
+     "fields"
+    ],
+    "summary": "Get Job",
+    "operationId": "get_job_api_v1_jobs__job_id__get",
+    "parameters": [
+     {
+      "name": "job_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Job Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JobOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops": {
+   "get": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Match Crop",
+    "operationId": "match_crop_api_v1_crops_get",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 60,
+       "title": "Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CropMatchOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops/all": {
+   "get": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "List Crops",
+    "operationId": "list_crops_api_v1_crops_all_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CropRow"
+         },
+         "type": "array",
+         "title": "Response List Crops Api V1 Crops All Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops/{crop_id}/sources": {
+   "get": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Crop Detail",
+    "operationId": "crop_detail_api_v1_crops__crop_id__sources_get",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CropDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops/{crop_id}/lookup": {
+   "post": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Look Up Crop",
+    "operationId": "look_up_crop_api_v1_crops__crop_id__lookup_post",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops/{crop_id}/values": {
+   "put": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Propose Values",
+    "operationId": "propose_values_api_v1_crops__crop_id__values_put",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ValuesIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/crops/{crop_id}/sowing-period": {
+   "put": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Propose Period",
+    "operationId": "propose_period_api_v1_crops__crop_id__sowing_period_put",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PeriodIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/crops/{crop_id}/approve": {
+   "post": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Approve Values",
+    "operationId": "approve_values_api_v1_admin_crops__crop_id__approve_post",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/crops/{crop_id}/approve-period": {
+   "post": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Approve Period",
+    "operationId": "approve_period_api_v1_admin_crops__crop_id__approve_period_post",
+    "parameters": [
+     {
+      "name": "crop_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Crop Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApprovePeriodIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/samples": {
+   "post": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Add Sample",
+    "operationId": "add_sample_api_v1_samples_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SampleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Id"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/evaluations": {
+   "get": {
+    "tags": [
+     "centre"
+    ],
+    "summary": "Compare Samples",
+    "operationId": "compare_samples_api_v1_evaluations_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EvaluationOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "List Users",
+    "operationId": "list_users_api_v1_admin_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/UserOut"
+         },
+         "type": "array",
+         "title": "Response List Users Api V1 Admin Users Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Create User",
+    "operationId": "create_user_api_v1_admin_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasswordOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/users/{user_id}/disable": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Disable User",
+    "operationId": "disable_user_api_v1_admin_users__user_id__disable_post",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/users/{user_id}/reset": {
+   "post": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "Reset Password",
+    "operationId": "reset_password_api_v1_admin_users__user_id__reset_post",
+    "parameters": [
+     {
+      "name": "user_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "User Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasswordOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/admin/system": {
+   "get": {
+    "tags": [
+     "admin"
+    ],
+    "summary": "System",
+    "operationId": "system_api_v1_admin_system_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SystemOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ApproveIn": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "version"
+    ],
+    "title": "ApproveIn"
+   },
+   "ApprovePeriodIn": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "title": "State"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "state"
+    ],
+    "title": "ApprovePeriodIn"
+   },
+   "CropChoice": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "CropChoice"
+   },
+   "CropDetail": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "approved_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved Version"
+     },
+     "latest_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Version"
+     },
+     "needed": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Needed"
+     },
+     "values": {
+      "items": {
+       "$ref": "#/components/schemas/CropValueIO"
+      },
+      "type": "array",
+      "title": "Values"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceOut"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "periods": {
+      "items": {
+       "$ref": "#/components/schemas/PeriodOut"
+      },
+      "type": "array",
+      "title": "Periods"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "approved_version",
+     "latest_version",
+     "needed",
+     "values",
+     "sources",
+     "periods"
+    ],
+    "title": "CropDetail"
+   },
+   "CropMatchOut": {
+    "properties": {
+     "sure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CropChoice"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "did_you_mean": {
+      "items": {
+       "$ref": "#/components/schemas/CropChoice"
+      },
+      "type": "array",
+      "title": "Did You Mean"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sure",
+     "did_you_mean"
+    ],
+    "title": "CropMatchOut"
+   },
+   "CropRow": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "approved_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approved Version"
+     },
+     "latest_version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Latest Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "approved_version",
+     "latest_version"
+    ],
+    "title": "CropRow"
+   },
+   "CropValueIO": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "number": {
+      "type": "number",
+      "title": "Number"
+     },
+     "source_url": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Source Url"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "key",
+     "number",
+     "source_url"
+    ],
+    "title": "CropValueIO"
+   },
+   "DateSpan": {
+    "properties": {
+     "earliest": {
+      "type": "string",
+      "format": "date",
+      "title": "Earliest"
+     },
+     "latest": {
+      "type": "string",
+      "format": "date",
+      "title": "Latest"
+     }
+    },
+    "type": "object",
+    "required": [
+     "earliest",
+     "latest"
+    ],
+    "title": "DateSpan"
+   },
+   "DeleteMe": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "title": "Username"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username"
+    ],
+    "title": "DeleteMe"
+   },
+   "DepthOut": {
+    "properties": {
+     "depth_cm": {
+      "type": "integer",
+      "title": "Depth Cm"
+     },
+     "estimate": {
+      "type": "number",
+      "title": "Estimate"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "dry_chance": {
+      "type": "number",
+      "title": "Dry Chance"
+     },
+     "method": {
+      "type": "string",
+      "enum": [
+       "model",
+       "water_balance"
+      ],
+      "title": "Method"
+     }
+    },
+    "type": "object",
+    "required": [
+     "depth_cm",
+     "estimate",
+     "low",
+     "high",
+     "dry_chance",
+     "method"
+    ],
+    "title": "DepthOut"
+   },
+   "DepthResultOut": {
+    "properties": {
+     "depth_cm": {
+      "type": "integer",
+      "title": "Depth Cm"
+     },
+     "pairs": {
+      "type": "integer",
+      "title": "Pairs"
+     },
+     "agreement": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agreement"
+     }
+    },
+    "type": "object",
+    "required": [
+     "depth_cm",
+     "pairs",
+     "agreement"
+    ],
+    "title": "DepthResultOut"
+   },
+   "EvaluationOut": {
+    "properties": {
+     "min_pairs": {
+      "type": "integer",
+      "title": "Min Pairs"
+     },
+     "pairs": {
+      "items": {
+       "$ref": "#/components/schemas/PairOut"
+      },
+      "type": "array",
+      "title": "Pairs"
+     },
+     "depths": {
+      "items": {
+       "$ref": "#/components/schemas/DepthResultOut"
+      },
+      "type": "array",
+      "title": "Depths"
+     }
+    },
+    "type": "object",
+    "required": [
+     "min_pairs",
+     "pairs",
+     "depths"
+    ],
+    "title": "EvaluationOut"
+   },
+   "FieldChange": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 80,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "boundary": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PolygonIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "crop": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 60,
+        "minLength": 2
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Crop"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "version"
+    ],
+    "title": "FieldChange"
+   },
+   "FieldIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "boundary": {
+      "$ref": "#/components/schemas/PolygonIn"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     },
+     "crop": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "title": "Crop"
+     },
+     "sowing_earliest": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sowing Earliest"
+     },
+     "sowing_latest": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sowing Latest"
+     },
+     "last_irrigation": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LastIrrigation"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "boundary",
+     "crop"
+    ],
+    "title": "FieldIn"
+   },
+   "FieldOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "area_ha": {
+      "type": "number",
+      "title": "Area Ha"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "boundary": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Boundary"
+     },
+     "shared": {
+      "type": "boolean",
+      "title": "Shared"
+     },
+     "season": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SeasonOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "ask_sowing": {
+      "type": "boolean",
+      "title": "Ask Sowing"
+     },
+     "usual_period": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DateSpan"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "active_job": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/JobOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "area_ha",
+     "state",
+     "version",
+     "boundary",
+     "shared",
+     "season",
+     "ask_sowing",
+     "usual_period",
+     "active_job"
+    ],
+    "title": "FieldOut"
+   },
+   "FieldRow": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "area_ha": {
+      "type": "number",
+      "title": "Area Ha"
+     },
+     "crop_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Crop Name"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "run_date": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Run Date"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "area_ha",
+     "crop_name",
+     "label",
+     "run_date"
+    ],
+    "title": "FieldRow"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Id": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "Id"
+   },
+   "IrrigationIn": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "amount_mm": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 300.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Mm"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "flood",
+         "furrow",
+         "sprinkler",
+         "drip",
+         "other"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "day"
+    ],
+    "title": "IrrigationIn"
+   },
+   "IrrigationOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "amount_mm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Mm"
+     },
+     "method": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Method"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "day",
+     "amount_mm",
+     "method"
+    ],
+    "title": "IrrigationOut"
+   },
+   "JobOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "done",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "error_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Code"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "step",
+     "error_code"
+    ],
+    "title": "JobOut"
+   },
+   "LastIrrigation": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "amount_mm": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 300.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount Mm"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "day"
+    ],
+    "title": "LastIrrigation"
+   },
+   "LogoutOut": {
+    "properties": {
+     "url": {
+      "type": "string",
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "required": [
+     "url"
+    ],
+    "title": "LogoutOut"
+   },
+   "Me": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "farmer",
+       "centre",
+       "admin"
+      ],
+      "title": "Role"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "hi"
+      ],
+      "title": "Language"
+     },
+     "confirm_estimates": {
+      "type": "boolean",
+      "title": "Confirm Estimates"
+     },
+     "csrf_token": {
+      "type": "string",
+      "title": "Csrf Token"
+     }
+    },
+    "type": "object",
+    "required": [
+     "username",
+     "display_name",
+     "role",
+     "language",
+     "confirm_estimates",
+     "csrf_token"
+    ],
+    "title": "Me"
+   },
+   "PairOut": {
+    "properties": {
+     "field_name": {
+      "type": "string",
+      "title": "Field Name"
+     },
+     "taken_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Taken At"
+     },
+     "depth_cm": {
+      "type": "integer",
+      "title": "Depth Cm"
+     },
+     "predicted": {
+      "type": "number",
+      "title": "Predicted"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "moisture_pct": {
+      "type": "number",
+      "title": "Moisture Pct"
+     },
+     "by_weight": {
+      "type": "boolean",
+      "title": "By Weight"
+     }
+    },
+    "type": "object",
+    "required": [
+     "field_name",
+     "taken_at",
+     "depth_cm",
+     "predicted",
+     "low",
+     "high",
+     "moisture_pct",
+     "by_weight"
+    ],
+    "title": "PairOut"
+   },
+   "PasswordOut": {
+    "properties": {
+     "username": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Username"
+     },
+     "first_password": {
+      "type": "string",
+      "title": "First Password"
+     }
+    },
+    "type": "object",
+    "required": [
+     "first_password"
+    ],
+    "title": "PasswordOut"
+   },
+   "PatchOut": {
+    "properties": {
+     "shape": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Shape"
+     },
+     "area_ha": {
+      "type": "number",
+      "title": "Area Ha"
+     },
+     "difference": {
+      "type": "number",
+      "title": "Difference"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "drier",
+       "similar",
+       "wetter"
+      ],
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "shape",
+     "area_ha",
+     "difference",
+     "label"
+    ],
+    "title": "PatchOut"
+   },
+   "PeriodIn": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "first": {
+      "prefixItems": [
+       {
+        "type": "integer",
+        "maximum": 12.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "integer",
+        "maximum": 28.0,
+        "minimum": 1.0
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "First"
+     },
+     "last": {
+      "prefixItems": [
+       {
+        "type": "integer",
+        "maximum": 12.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "integer",
+        "maximum": 28.0,
+        "minimum": 1.0
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Last"
+     },
+     "source_url": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Source Url"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "state",
+     "first",
+     "last",
+     "source_url"
+    ],
+    "title": "PeriodIn"
+   },
+   "PeriodOut": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "first": {
+      "prefixItems": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "First"
+     },
+     "last": {
+      "prefixItems": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "type": "array",
+      "maxItems": 2,
+      "minItems": 2,
+      "title": "Last"
+     },
+     "source_url": {
+      "type": "string",
+      "title": "Source Url"
+     },
+     "approved": {
+      "type": "boolean",
+      "title": "Approved"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "first",
+     "last",
+     "source_url",
+     "approved"
+    ],
+    "title": "PeriodOut"
+   },
+   "PolygonIn": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "const": "Polygon",
+      "title": "Type"
+     },
+     "coordinates": {
+      "items": {
+       "items": {
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array",
+        "maxItems": 2,
+        "minItems": 2
+       },
+       "type": "array",
+       "maxItems": 501
+      },
+      "type": "array",
+      "maxItems": 1,
+      "title": "Coordinates"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type",
+     "coordinates"
+    ],
+    "title": "PolygonIn"
+   },
+   "PredictionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "run_date": {
+      "type": "string",
+      "format": "date",
+      "title": "Run Date"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "experimental": {
+      "type": "boolean",
+      "title": "Experimental"
+     },
+     "test_data": {
+      "type": "boolean",
+      "title": "Test Data"
+     },
+     "old": {
+      "type": "boolean",
+      "title": "Old"
+     },
+     "weather_day": {
+      "type": "string",
+      "format": "date",
+      "title": "Weather Day"
+     },
+     "image_day": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Image Day"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "urgent",
+       "soon",
+       "watch",
+       "fine",
+       "not_sure"
+      ],
+      "title": "Label"
+     },
+     "first_day": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Day"
+     },
+     "last_day": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Day"
+     },
+     "chances": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array",
+      "title": "Chances"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/ReasonOut"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "depths": {
+      "items": {
+       "$ref": "#/components/schemas/DepthOut"
+      },
+      "type": "array",
+      "title": "Depths"
+     },
+     "patches": {
+      "items": {
+       "$ref": "#/components/schemas/PatchOut"
+      },
+      "type": "array",
+      "title": "Patches"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "run_date",
+     "created_at",
+     "model_version",
+     "experimental",
+     "test_data",
+     "old",
+     "weather_day",
+     "image_day",
+     "label",
+     "first_day",
+     "last_day",
+     "chances",
+     "reasons",
+     "depths",
+     "patches"
+    ],
+    "title": "PredictionOut"
+   },
+   "ReasonOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "values": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Values"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "values"
+    ],
+    "title": "ReasonOut"
+   },
+   "SampleIn": {
+    "properties": {
+     "field_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Field Id"
+     },
+     "lon": {
+      "type": "number",
+      "title": "Lon"
+     },
+     "lat": {
+      "type": "number",
+      "title": "Lat"
+     },
+     "top_cm": {
+      "type": "number",
+      "maximum": 200.0,
+      "minimum": 0.0,
+      "title": "Top Cm"
+     },
+     "bottom_cm": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Bottom Cm"
+     },
+     "taken_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Taken At"
+     },
+     "moisture_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Moisture Pct"
+     },
+     "by_weight": {
+      "type": "boolean",
+      "title": "By Weight"
+     },
+     "bulk_density": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 2.2,
+        "minimum": 0.5
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Bulk Density"
+     },
+     "method": {
+      "type": "string",
+      "maxLength": 60,
+      "minLength": 2,
+      "title": "Method"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "field_id",
+     "lon",
+     "lat",
+     "top_cm",
+     "bottom_cm",
+     "taken_at",
+     "moisture_pct",
+     "by_weight",
+     "method"
+    ],
+    "title": "SampleIn"
+   },
+   "SeasonOut": {
+    "properties": {
+     "crop_name": {
+      "type": "string",
+      "title": "Crop Name"
+     },
+     "crop_ready": {
+      "type": "boolean",
+      "title": "Crop Ready"
+     },
+     "sowing_earliest": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sowing Earliest"
+     },
+     "sowing_latest": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sowing Latest"
+     },
+     "sowing_source": {
+      "type": "string",
+      "enum": [
+       "farmer",
+       "estimate",
+       "unknown"
+      ],
+      "title": "Sowing Source"
+     }
+    },
+    "type": "object",
+    "required": [
+     "crop_name",
+     "crop_ready",
+     "sowing_earliest",
+     "sowing_latest",
+     "sowing_source"
+    ],
+    "title": "SeasonOut"
+   },
+   "SettingsIn": {
+    "properties": {
+     "language": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "en",
+         "hi"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "confirm_estimates": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confirm Estimates"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "SettingsIn"
+   },
+   "ShareIn": {
+    "properties": {
+     "wording": {
+      "type": "string",
+      "pattern": "^share-v[0-9]+-(en|hi)$",
+      "title": "Wording"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "wording"
+    ],
+    "title": "ShareIn"
+   },
+   "SourceOut": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "url": {
+      "type": "string",
+      "title": "Url"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "searched_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Searched At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "title",
+     "url",
+     "text",
+     "searched_at"
+    ],
+    "title": "SourceOut"
+   },
+   "SourceStatus": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "failures": {
+      "type": "integer",
+      "title": "Failures"
+     },
+     "paused_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paused Until"
+     },
+     "last_success_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Success At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "failures",
+     "paused_until",
+     "last_success_at"
+    ],
+    "title": "SourceStatus"
+   },
+   "SowingIn": {
+    "properties": {
+     "earliest": {
+      "type": "string",
+      "format": "date",
+      "title": "Earliest"
+     },
+     "latest": {
+      "type": "string",
+      "format": "date",
+      "title": "Latest"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "earliest",
+     "latest"
+    ],
+    "title": "SowingIn"
+   },
+   "SystemOut": {
+    "properties": {
+     "jobs": {
+      "items": {
+       "$ref": "#/components/schemas/JobOut"
+      },
+      "type": "array",
+      "title": "Jobs"
+     },
+     "sources": {
+      "items": {
+       "$ref": "#/components/schemas/SourceStatus"
+      },
+      "type": "array",
+      "title": "Sources"
+     }
+    },
+    "type": "object",
+    "required": [
+     "jobs",
+     "sources"
+    ],
+    "title": "SystemOut"
+   },
+   "UserIn": {
+    "properties": {
+     "username": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,30}$",
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "farmer",
+       "centre",
+       "admin"
+      ],
+      "title": "Role"
+     },
+     "language": {
+      "type": "string",
+      "enum": [
+       "en",
+       "hi"
+      ],
+      "title": "Language",
+      "default": "en"
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^\\+?[0-9]{10,13}$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "username",
+     "display_name",
+     "role"
+    ],
+    "title": "UserIn"
+   },
+   "UserOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "username": {
+      "type": "string",
+      "title": "Username"
+     },
+     "display_name": {
+      "type": "string",
+      "title": "Display Name"
+     },
+     "role": {
+      "type": "string",
+      "title": "Role"
+     },
+     "disabled": {
+      "type": "boolean",
+      "title": "Disabled"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "username",
+     "display_name",
+     "role",
+     "disabled"
+    ],
+    "title": "UserOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "ValuesIn": {
+    "properties": {
+     "values": {
+      "items": {
+       "$ref": "#/components/schemas/CropValueIO"
+      },
+      "type": "array",
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Values"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "values"
+    ],
+    "title": "ValuesIn"
+   },
+   "VersionOut": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version"
+    ],
+    "title": "VersionOut"
+   }
+  }
+ }
+}

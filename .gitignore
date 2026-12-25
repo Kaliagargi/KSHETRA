@@ -21,3 +21,5 @@ playwright-report/
 !*.example.tfvars
 *.tsbuildinfo
 .local/
+web/public/maplibre/
+web/next-env.d.ts

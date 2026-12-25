@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
 import pytest
-from conftest import SQUARE, FixedClock, ListQueue, World
+from conftest import BACKEND, SQUARE, FixedClock, ListQueue, World
 from fastapi.routing import APIRoute
+from kshetra.domain.states import STATES
 from kshetra.domain.types import Role
+from kshetra.manage import openapi_text
 from soil_model.crops import POSSIBLE
 from sqlalchemy import Engine, text
 
@@ -375,3 +378,10 @@ def test_large_bodies_and_wrong_shapes_are_refused(world: World) -> None:
     reply = farmer.call("POST", "/fields", {"name": "x", "secret": "hello"})
     assert code(reply) == "input_invalid"
     assert "hello" not in reply.text
+
+
+def test_the_website_uses_the_present_api_and_states() -> None:
+    root = BACKEND.parent
+    description = (root / "docs" / "openapi.json").read_text()
+    assert description == openapi_text(), "run: python -m kshetra.manage write-openapi"
+    assert json.loads((root / "web" / "lib" / "states.json").read_text()) == list(STATES)

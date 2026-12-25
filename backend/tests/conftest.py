@@ -74,7 +74,7 @@ def owner_url() -> Iterator[str]:
         assert done.returncode == 0, done.stderr
 
     data = str(folder / "data")
-    run(str(programs / "initdb"), "-D", data, "-U", "owner", "-A", "trust", "--no-sync")
+    run(str(programs / "initdb"), "-D", data, "-U", "owner", "-A", "trust", "-E", "UTF8", "--no-sync")
     options = f"-k {folder} -c listen_addresses='' -c fsync=off"
     log = str(folder / "log")
     run(str(programs / "pg_ctl"), "-D", data, "-l", log, "-o", options, "-w", "start")
