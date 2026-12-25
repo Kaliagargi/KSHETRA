@@ -29,7 +29,7 @@ class OpenMeteo:
         return self._get(self._history_url, lat, lon, dates)
 
     def recent_and_forecast(self, lat: float, lon: float) -> list[WeatherDay]:
-        return self._get(self._forecast_url, lat, lon, {"past_days": "10", "forecast_days": "8"})
+        return self._get(self._forecast_url, lat, lon, {"past_days": "10", "forecast_days": "10"})
 
     def _get(self, url: str, lat: float, lon: float, extra: dict[str, str]) -> list[WeatherDay]:
         query = {

@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import shutil
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 import httpx
 import numpy as np
@@ -156,6 +157,36 @@ def test_a_failed_job_is_tried_three_times(
     worker.run_job(workshop.queue.sent[0])
     ended = farmer.call("GET", f"/jobs/{job}").json()
     assert (ended["status"], ended["error_code"]) == ("failed", "source_down")
+
+
+def test_a_kept_forecast_is_used_when_the_service_is_down(world: World, workshop: Workshop) -> None:
+    class Counting(MadeUpWeather):
+        name, asked, down = "counting", 0, False
+
+        def recent_and_forecast(self, lat: float, lon: float) -> list[WeatherDay]:
+            self.asked += 1
+            if self.down:
+                raise httpx.ConnectError("down")
+            return super().recent_and_forecast(lat, lon)
+
+    weather, clock = Counting(workshop.clock), workshop.clock
+    loader = InputLoader(workshop.db, workshop.files, clock, weather, MadeUpImages(clock))
+    field = loader.load_field(UUID(world.person().new_field()))
+    clock.at = start = datetime(2026, 12, 25, 6, tzinfo=UTC)
+    first = loader.get_weather(field)
+    assert loader.get_weather(field) == first and weather.asked == 1
+    clock.at = start + timedelta(hours=4)
+    loader.get_weather(field)
+    assert weather.asked == 2
+
+    weather.down = True
+    clock.at = start + timedelta(days=2)
+    late = loader.get_weather(field)
+    assert late.observed_until == date(2026, 12, 24)
+    assert late.days[-1].day == date(2027, 1, 3)
+    clock.at = start + timedelta(days=3)
+    with pytest.raises(SourceDown):
+        loader.get_weather(field)
 
 
 def test_results_still_come_without_images(world: World, workshop: Workshop) -> None:

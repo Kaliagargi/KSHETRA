@@ -25,10 +25,11 @@ resource "aws_lambda_event_source_mapping" "jobs" {
   }
 }
 
-# Every night at 2:00 AM India time the planner adds one job for each field.
+# Every day at 5:40 AM India time the planner adds one job for each field. The free weather limit
+# is counted per internet address, AWS shares its addresses, and the count restarts at 5:30 AM.
 resource "aws_scheduler_schedule" "daily" {
   name                         = "kshetra-daily"
-  schedule_expression          = "cron(0 2 * * ? *)"
+  schedule_expression          = "cron(40 5 * * ? *)"
   schedule_expression_timezone = "Asia/Kolkata"
 
   flexible_time_window {

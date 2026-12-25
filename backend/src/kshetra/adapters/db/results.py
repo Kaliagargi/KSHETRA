@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from datetime import date
+from dataclasses import asdict
+from datetime import date, datetime
 from typing import Any
 from uuid import UUID
 
@@ -197,6 +198,23 @@ class SqlResults:
                  FROM weather_days WHERE cell = :c AND source = :s AND day >= :d ORDER BY day"""
         rows = self._db.execute(text(sql), {"c": cell, "s": source, "d": first})
         return [WeatherDay(*r) for r in rows]
+
+    def recent_weather(self, cell: str, source: str) -> tuple[datetime, list[WeatherDay]] | None:
+        sql = "SELECT fetched_at, days FROM weather_recent WHERE cell = :c AND source = :s"
+        row = self._db.execute(text(sql), {"c": cell, "s": source}).one_or_none()
+        if row is None:
+            return None
+        days = [WeatherDay(**(d | {"day": date.fromisoformat(d["day"])})) for d in row.days]
+        return row.fetched_at, days
+
+    def save_recent_weather(
+        self, cell: str, source: str, at: datetime, days: Sequence[WeatherDay]
+    ) -> None:
+        sql = """INSERT INTO weather_recent VALUES (:c, :s, :at, CAST(:days AS jsonb))
+                 ON CONFLICT (cell, source) DO UPDATE SET
+                     fetched_at = excluded.fetched_at, days = excluded.days"""
+        found = json.dumps([asdict(d) for d in days], default=str)
+        self._db.execute(text(sql), {"c": cell, "s": source, "at": at, "days": found})
 
     def save_weather(self, cell: str, days: Sequence[WeatherDay]) -> None:
         sql = """INSERT INTO weather_days (cell, source, day, rain_mm, tmin_c, tmax_c,

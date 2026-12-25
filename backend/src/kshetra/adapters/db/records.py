@@ -86,5 +86,6 @@ class SqlRecords:
             "DELETE FROM idempotency_keys WHERE created_at < now() - interval '24 hours'",
             "DELETE FROM usage_counts WHERE day < current_date - 30",
             "DELETE FROM weather_days WHERE day < current_date - 400",
+            "DELETE FROM weather_recent WHERE fetched_at < now() - interval '7 days'",
         ):
             self._db.execute(text(sql))

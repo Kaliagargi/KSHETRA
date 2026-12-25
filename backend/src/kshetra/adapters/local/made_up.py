@@ -47,7 +47,7 @@ class MadeUpWeather:
 
     def recent_and_forecast(self, lat: float, lon: float) -> list[WeatherDay]:
         today = self._clock.today_india()
-        return self.history(lat, lon, today - timedelta(days=10), today + timedelta(days=7))
+        return self.history(lat, lon, today - timedelta(days=10), today + timedelta(days=9))
 
 
 class MadeUpImages:

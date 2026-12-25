@@ -151,6 +151,14 @@ out during practice whether AWS needs more options for this kind of database, an
 | `database-awake` | Whether something keeps asking the API, such as a page left open |
 | `api-refused` | Someone calls the API without going through the link |
 
+## The free weather limit
+
+Open-Meteo allows 10,000 requests a day for each internet address. The pilot needs far fewer, but
+AWS programs share addresses with other people's programs, who can use the limit up. This happened
+in our own test on 25 December 2026. So the daily update runs at 5:40 AM, just after the count
+restarts, and an answer up to two days old is used when the service refuses. If `sources-failing`
+still comes often, use Open-Meteo's paid plan or add a second weather source.
+
 ## Remove everything
 
 Export what you need first. Turn off the protections on the database, the login pool and the

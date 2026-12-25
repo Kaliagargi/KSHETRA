@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import partial
 from uuid import UUID
@@ -14,6 +15,7 @@ from soil_model.patches import CellGrid, make_cells
 from soil_model.sowing import estimate_sowing
 from soil_model.types import Irrigation, SceneValues, WeatherDay
 
+from kshetra.adapters.clock import INDIA
 from kshetra.domain.errors import NotFound, NoWeather, SourceDown
 from kshetra.domain.seasons import latest_period
 from kshetra.domain.types import Field, SowingSource
@@ -23,12 +25,20 @@ from kshetra.worker.sources import call_source
 
 HISTORY_DAYS = 400  # the model needs a full year; the rest is spare
 FINAL_AFTER_DAYS = 8  # older days no longer change at the weather service
+FORECAST_FRESH = timedelta(hours=3)
+FORECAST_USABLE_DAYS = 2  # it reaches 9 days ahead, and advice needs 7
 IMAGE_DAYS = 20
 MAX_IMAGES = 4
 MIN_CLEAR = 0.7
 SOWING_IMAGES = 10
 SOWING_GAP_DAYS = 8
 log = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class Weather:
+    days: tuple[WeatherDay, ...]
+    observed_until: date  # later days were still a forecast when they were read
 
 
 class InputLoader:
@@ -53,7 +63,7 @@ class InputLoader:
             raise NotFound
         return field
 
-    def collect(self, field: Field, weather: Sequence[WeatherDay]) -> Inputs:
+    def collect(self, field: Field, weather: Weather) -> Inputs:
         today = self._clock.today_india()
         scenes = self.get_images(field, today - timedelta(days=IMAGE_DAYS), today, MAX_IMAGES)
         sowing = self.get_sowing(field, today)
@@ -64,8 +74,8 @@ class InputLoader:
         return Inputs(
             field=field,
             today=today,
-            weather=tuple(weather),
-            observed_until=today - timedelta(days=1),
+            weather=weather.days,
+            observed_until=weather.observed_until,
             irrigations=tuple(
                 Irrigation(i.day, i.amount_mm) for i in sorted(given, key=lambda i: i.day)
             ),
@@ -76,15 +86,27 @@ class InputLoader:
             test_data=self._weather.is_test_data,
         )
 
-    def get_weather(self, field: Field) -> list[WeatherDay]:
+    def get_weather(self, field: Field) -> Weather:
         """Every day from over a year ago until seven days from now.
 
-        Old days are stored and shared by fields in the same 0.1 degree square, about 11 km.
+        Fields in the same 0.1 degree square, about 11 km, share what was read.
         """
         today = self._clock.today_india()
         lat, lon = round(field.boundary.centroid.y, 1), round(field.boundary.centroid.x, 1)
-        cell, name = f"{lat:.1f},{lon:.1f}", self._weather.name
-        first, final = today - timedelta(HISTORY_DAYS), today - timedelta(FINAL_AFTER_DAYS)
+        cell = f"{lat:.1f},{lon:.1f}"
+        first = today - timedelta(HISTORY_DAYS)
+        old = self._old_days(cell, lat, lon, first, today - timedelta(FINAL_AFTER_DAYS))
+        read_on, recent = self._recent_days(cell, lat, lon, today)
+        all_days = {w.day: w for w in recent} | old
+        wanted = _days(first, today + timedelta(days=7))
+        if any(d not in all_days or all_days[d].rain_mm is None for d in wanted):
+            raise NoWeather
+        return Weather(tuple(all_days[d] for d in wanted), read_on - timedelta(days=1))
+
+    def _old_days(
+        self, cell: str, lat: float, lon: float, first: date, final: date
+    ) -> dict[date, WeatherDay]:
+        name = self._weather.name
         with self._db.begin() as work:
             stored = {w.day: w for w in work.results.weather(cell, first, name)}
         missing = [d for d in _days(first, final) if d not in stored]
@@ -97,12 +119,32 @@ class InputLoader:
             with self._db.begin() as work:
                 work.results.save_weather(cell, complete)
             stored |= {w.day: w for w in complete}
-        recent = call_source(self._db, name, lambda: self._weather.recent_and_forecast(lat, lon))
-        all_days = {w.day: w for w in recent} | stored
-        wanted = _days(first, today + timedelta(days=7))
-        if any(d not in all_days or all_days[d].rain_mm is None for d in wanted):
-            raise NoWeather
-        return [all_days[d] for d in wanted]
+        return stored
+
+    def _recent_days(
+        self, cell: str, lat: float, lon: float, today: date
+    ) -> tuple[date, list[WeatherDay]]:
+        """The last days and the forecast, and the day they were read.
+
+        A second check soon after the first asks nobody. When the service does not answer, an
+        answer up to two days old is used, and the result shows its date.
+        """
+        name, now = self._weather.name, self._clock.now()
+        with self._db.begin() as work:
+            stored = work.results.recent_weather(cell, name)
+        read_on = stored[0].astimezone(INDIA).date() if stored else None
+        if stored and read_on == today and now - stored[0] < FORECAST_FRESH:
+            return today, stored[1]
+        try:
+            days = call_source(self._db, name, lambda: self._weather.recent_and_forecast(lat, lon))
+        except SourceDown:
+            if stored is None or read_on is None or (today - read_on).days > FORECAST_USABLE_DAYS:
+                raise
+            log.warning("old_forecast_used", extra={"read_on": read_on.isoformat()})
+            return read_on, stored[1]
+        with self._db.begin() as work:
+            work.results.save_recent_weather(cell, name, now, days)
+        return today, days
 
     def get_images(self, field: Field, first: date, last: date, limit: int) -> list[SceneValues]:
         """The newest clear images. Without any, the field still gets a result, only no patches."""
