@@ -13,6 +13,13 @@ export function CasePage({ id, curator }: { id: string; curator: boolean }) {
   const [zoom, setZoom] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => { api<CaseFull>('GET', `/cases/${id}`).then(setC).catch((e) => setError(problem(e))); }, [id]);
+  const waiting = !!c?.photos_waiting && !c.my_review_saved;
+  useEffect(() => {
+    if (!waiting) return;
+    // Photos appear on their own once the check has finished. The form keeps what was typed.
+    const timer = setInterval(() => { api<CaseFull>('GET', `/cases/${id}`).then(setC).catch(() => {}); }, 4000);
+    return () => clearInterval(timer);
+  }, [waiting, id]);
   useEffect(() => { if (zoom) dialog.current?.showModal(); }, [zoom]);
   const act: Act = async (method, path, body) => {
     try { setC(await api<CaseFull>(method, path, body)); setError(''); return true; } catch (e) { setError(problem(e)); return false; }

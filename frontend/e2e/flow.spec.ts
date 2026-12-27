@@ -96,7 +96,7 @@ test('a real report: photos, questions, blind review, export, withdrawal', async
   await expect(reviewer.getByText('They stay hidden until you save')).toBeVisible();
   await expect(reviewer.getByText('Repeat spray planned')).toHaveCount(0);
   await expect(reviewer.getByText('Photo: the same leaf, from below (no time)')).toBeVisible();
-  await expect(reviewer.locator('.photos img')).toHaveCount(1);
+  await expect(reviewer.locator('.photos img')).toHaveCount(1, { timeout: 20000 });
   await reviewer.getByLabel('Upward curl').check();
   await reviewer.getByLabel('Thrips').check();
   await reviewer.getByLabel(/Based on/).selectOption('photo_review');
@@ -162,7 +162,7 @@ test('the connection drops, the report waits, and one case arrives', async ({ pa
   const reviewer = await staff(browser, 'reviewer');
   await expect(reviewer.getByRole('link', { name: code })).toHaveCount(1);
   await reviewer.getByRole('link', { name: code }).click();
-  await expect(reviewer.locator('.photos img')).toHaveCount(2);
+  await expect(reviewer.locator('.photos img')).toHaveCount(2, { timeout: 20000 });
   await expect(reviewer.getByText('Weather (no permission)')).toBeVisible();
 });
 
