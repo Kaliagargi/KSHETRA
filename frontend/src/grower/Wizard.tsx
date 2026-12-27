@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, getSession, isOffline, loadConfig, type CaseFull, type Config, type Plot, type Summary } from '../api';
 import { go } from '../App';
 import { clearDraft, loadDraft, newDraft, saveDraft, sendReport, sync, type Draft, type Shot } from '../draft';
-import type { Key } from '../i18n';
+import { districtName, type Key } from '../i18n';
 import { Alert, Bar, Choices, Listen, useErrorText, useLang, useMissingText, useT } from '../ui';
 import { CONSENTS, PLAN, STORY, VIEWS, type Field, type View } from '../vocab';
 import { PhotoCard } from './PhotoCard';
@@ -150,6 +150,7 @@ function Consent({ d, edit, next, config }: StepProps & { config: Config }) {
 
 function Field_({ d, edit, next, config }: StepProps & { config: Config }) {
   const t = useT();
+  const lang = useLang();
   const [plots, setPlots] = useState<Plot[]>([]);
   useEffect(() => { if (getSession()) api<Plot[]>('GET', '/plots').then(setPlots).catch(() => {}); }, []);
   const p = d.newPlot;
@@ -162,13 +163,13 @@ function Field_({ d, edit, next, config }: StepProps & { config: Config }) {
     <>
       {plots.length > 0 && (
         <div className="chips">
-          {plots.map((x) => <button type="button" key={x.id} className="chip" disabled={locked} aria-pressed={d.plotId === x.id} onClick={() => edit((y) => { y.plotId = x.id; })}>{x.nickname || x.district} <small>{x.code}</small></button>)}
+          {plots.map((x) => <button type="button" key={x.id} className="chip" disabled={locked} aria-pressed={d.plotId === x.id} onClick={() => edit((y) => { y.plotId = x.id; })}>{x.nickname || districtName(lang, x.district)} <small>{x.code}</small></button>)}
           {!locked && <button type="button" className="chip" aria-pressed={!d.plotId} onClick={() => edit((y) => { y.plotId = undefined; })}>+ {t('newField')}</button>}
         </div>
       )}
       {!d.plotId && <>
         <label>{t('district')}
-          <select value={p.district} onChange={set('district')}><option value="">{t('choose')}</option>{Object.keys(config.districts).map((x) => <option key={x}>{x}</option>)}</select></label>
+          <select value={p.district} onChange={set('district')}><option value="">{t('choose')}</option>{Object.keys(config.districts).map((x) => <option key={x} value={x}>{districtName(lang, x)}</option>)}</select></label>
         <p>{t('crop')}: <b>{t('chilli')}</b></p>
         <label>{t('planted')}
           <input type="date" value={p.planted_on} min={oldest} max={today} aria-invalid={wrongDate} onChange={set('planted_on')} /></label>

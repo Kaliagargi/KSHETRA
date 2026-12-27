@@ -220,3 +220,37 @@ test('every step fits a small phone in all three languages', async ({ page }) =>
     await fits();
   }
 });
+
+test('a specialist asks for more, and the grower answers a follow-up', async ({ page, browser }) => {
+  await open(page);
+  await page.getByLabel(/ask me again after 7/).check();
+  await button(page, 'Try a practice report first').click();
+  await field(page);
+  await story(page);
+  await button(page, 'Next').click();
+  await button(page, 'Next').click();
+  await button(page, 'Send to a specialist').click();
+  const code = (await page.locator('.code').textContent())!;
+  await button(page, 'Next').click();
+
+  const reviewer = await staff(browser, 'practice');
+  await reviewer.getByRole('link', { name: code }).click();
+  await reviewer.getByText('Ask the grower for more instead').click();
+  await reviewer.getByLabel('What do you need?').fill('Please show the underside');
+  await button(reviewer, 'Send request').click();
+  await expect(reviewer.getByText('Waiting for the grower')).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByText('Please show the underside')).toBeVisible();
+  await page.getByTestId('camera-leaf_under').setInputFiles(await leaf(page));
+  await button(page, 'Send the extra details').click();
+  await expect(page.locator('.tag.submitted')).toBeVisible();
+
+  await button(page, 'Worse').click();
+  await page.getByRole('group', { name: /Did you buy/ }).getByRole('button', { name: 'Yes' }).click();
+  await page.getByLabel(/How many rupees did it cost/).fill('0');
+  await expect(button(page, 'Save')).toBeDisabled(); // a zero has to be confirmed
+  await page.getByLabel(/it cost nothing/).check();
+  await button(page, 'Save').click();
+  await expect(page.getByText('Your answer is saved')).toBeVisible();
+});

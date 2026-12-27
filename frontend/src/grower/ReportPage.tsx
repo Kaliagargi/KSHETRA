@@ -21,7 +21,7 @@ export function ReportPage({ id }: { id: string }) {
 
   if (!c) return <><Bar title={t('myReports')} onBack={() => go('/')} /><main>{error ? <><Alert>{error}</Alert><button type="button" className="second" onClick={load}>{t('retry')}</button></> : <p role="status">…</p>}</main></>;
   const s = statusKey(c);
-  const editable = !c.withdrawn_at && (c.status === 'needs_evidence' || (c.status === 'submitted' && !c.reviews.some((r) => r.round === c.round)));
+  const editable = !c.withdrawn_at && (c.status === 'draft' || c.status === 'needs_evidence' || (c.status === 'submitted' && !c.reviews.some((r) => r.round === c.round)));
   const correct = (f: Field, value: any) => api<CaseFull>('POST', `/cases/${id}/observations`, { answers: [{ field: f, value, source: 'corrected' }] }).then(setC).catch((e) => setError(words(e)));
   const asked = [...c.transitions].reverse().find((x) => x.event === 'evidence_requested');
   const due = c.follow_ups.find((f) => f.status === 'due');
@@ -34,6 +34,7 @@ export function ReportPage({ id }: { id: string }) {
         {c.kind === 'demonstration' && <p className="practice">{t('practiceBanner')}</p>}
         {error && <Alert>{error}</Alert>}
         {c.status === 'needs_evidence' && !c.withdrawn_at && <MoreEvidence c={c} note={asked?.reason ?? ''} onDone={setC} />}
+        {c.status === 'draft' && !c.withdrawn_at && <button type="button" className="main" onClick={() => api<CaseFull>('POST', `/cases/${id}/submit`).then(setC).catch((e) => setError(words(e)))}>{t('send')}</button>}
         {c.reviews.length > 0 && (
           <section className="answer"><h2>{t('specialistSays')}</h2>
             {c.reviews_differ && <p className="warn">{t('differ')}</p>}

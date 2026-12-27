@@ -28,7 +28,7 @@ export const S = {
   continueDraft: ['અધૂરો રિપોર્ટ ચાલુ રાખો', 'अधूरी रिपोर्ट जारी रखें', 'Continue your unfinished report'],
   // true states only
   onPhone: ['આ ફોનમાં સાચવ્યું', 'इस फ़ोन में सेव है', 'Saved on this phone'],
-  notSaved: ['હજી સાચવ્યું નથી', 'अभी सेव नहीं हुआ', 'Not saved yet'],
+  notSaved: ['આ ફોનમાં સાચવ્યું નથી', 'इस फ़ोन में सेव नहीं है', 'Not saved on this phone'],
   submitted: ['મોકલાયું', 'भेजा गया', 'Submitted'],
   reviewed: ['નિષ્ણાતે જોયું', 'विशेषज्ञ ने देखा', 'Reviewed'],
   needs_evidence: ['વધુ માહિતી જોઈએ', 'और जानकारी चाहिए', 'More details needed'],
@@ -264,6 +264,44 @@ export const S = {
   'e.boundary_outside_gujarat': ['આ જગ્યા ગુજરાતની બહાર છે.', 'यह जगह गुजरात से बाहर है।', 'That place is outside Gujarat.'],
   'e.phone': ['ફોન નંબર બરાબર નથી.', 'फ़ोन नंबर ठीक नहीं है।', 'That phone number does not look right.'],
 } satisfies Record<string, [string, string, string]>;
+
+const DISTRICTS: Record<string, [string, string]> = {
+  'Ahmedabad': ['અમદાવાદ', 'अहमदाबाद'],
+  'Amreli': ['અમરેલી', 'अमरेली'],
+  'Anand': ['આણંદ', 'आणंद'],
+  'Aravalli': ['અરવલ્લી', 'अरवल्ली'],
+  'Banaskantha': ['બનાસકાંઠા', 'बनासकांठा'],
+  'Bharuch': ['ભરૂચ', 'भरूच'],
+  'Bhavnagar': ['ભાવનગર', 'भावनगर'],
+  'Botad': ['બોટાદ', 'बोटाद'],
+  'Chhota Udepur': ['છોટા ઉદેપુર', 'छोटा उदयपुर'],
+  'Dahod': ['દાહોદ', 'दाहोद'],
+  'Dang': ['ડાંગ', 'डांग'],
+  'Devbhumi Dwarka': ['દેવભૂમિ દ્વારકા', 'देवभूमि द्वारका'],
+  'Gandhinagar': ['ગાંધીનગર', 'गांधीनगर'],
+  'Gir Somnath': ['ગીર સોમનાથ', 'गिर सोमनाथ'],
+  'Jamnagar': ['જામનગર', 'जामनगर'],
+  'Junagadh': ['જૂનાગઢ', 'जूनागढ़'],
+  'Kheda': ['ખેડા', 'खेड़ा'],
+  'Kutch': ['કચ્છ', 'कच्छ'],
+  'Mahisagar': ['મહીસાગર', 'महीसागर'],
+  'Mehsana': ['મહેસાણા', 'मेहसाणा'],
+  'Morbi': ['મોરબી', 'मोरबी'],
+  'Narmada': ['નર્મદા', 'नर्मदा'],
+  'Navsari': ['નવસારી', 'नवसारी'],
+  'Panchmahal': ['પંચમહાલ', 'पंचमहल'],
+  'Patan': ['પાટણ', 'पाटन'],
+  'Porbandar': ['પોરબંદર', 'पोरबंदर'],
+  'Rajkot': ['રાજકોટ', 'राजकोट'],
+  'Sabarkantha': ['સાબરકાંઠા', 'साबरकांठा'],
+  'Surat': ['સુરત', 'सूरत'],
+  'Surendranagar': ['સુરેન્દ્રનગર', 'सुरेंद्रनगर'],
+  'Tapi': ['તાપી', 'तापी'],
+  'Vadodara': ['વડોદરા', 'वडोदरा'],
+  'Valsad': ['વલસાડ', 'वलसाड'],
+  'Vav-Tharad': ['વાવ-થરાદ', 'वाव-थराद'],
+};
+export const districtName = (lang: Lang, name: string) => (lang === 'en' ? name : DISTRICTS[name]?.[ORDER.indexOf(lang)] ?? name);
 
 export type Key = keyof typeof S;
 

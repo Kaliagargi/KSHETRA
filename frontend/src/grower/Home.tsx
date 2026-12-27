@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { api, getSession, isOffline, type CaseRow, type Plot } from '../api';
 import { go } from '../App';
 import { loadDraft, saveDraft, sendReport, type Draft } from '../draft';
-import { shortDate, type Lang } from '../i18n';
+import { districtName, shortDate, type Lang } from '../i18n';
 import { MapOff, useLang, useT } from '../ui';
 
 const PlotsMap = lazy(() => import('./PlotsMap').catch(() => ({ default: MapOff })));
@@ -65,8 +65,8 @@ export function Home({ onLang }: { onLang: (l: Lang) => void }) {
     return () => { gone = true; clearTimeout(timer); window.removeEventListener('online', resume); };
   }, []);
 
-  // An unfinished report is shown once, from the phone's own copy.
-  const list = rows.filter((c) => c.status !== 'draft');
+  // The draft on this phone has its own button above. Any other unsent report stays reachable here.
+  const list = rows.filter((c) => c.status !== 'draft' || (c.client_id !== draft?.clientId && !c.withdrawn_at));
   return (
     <>
       <header className="top">
@@ -99,7 +99,7 @@ export function Home({ onLang }: { onLang: (l: Lang) => void }) {
           <Suspense fallback={<div className="map" />}><PlotsMap plots={plots} /></Suspense>
           <ul className="rows">
             {plots.map((p) => (
-              <li key={p.id}><a href={`#/field/${p.id}`}><span><b>{p.nickname || p.district}</b><small>{p.code}</small></span><span className="link">{t(p.boundary ? 'change' : 'markField')}</span></a></li>
+              <li key={p.id}><a href={`#/field/${p.id}`}><span><b>{p.nickname || districtName(lang, p.district)}</b><small>{p.code}</small></span><span className="link">{t(p.boundary ? 'change' : 'markField')}</span></a></li>
             ))}
           </ul>
         </section>

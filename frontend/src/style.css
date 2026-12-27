@@ -85,9 +85,9 @@ input[aria-invalid='true'] { border-color: var(--red); }
 .consent .listen { margin: .5rem 0 0 2.4rem; }
 .sub { margin: .8rem 0 0 2.4rem; }
 .helper { padding: 0 .9rem; }
-details { border-top: 1px solid var(--line); padding-top: .6rem; }
-details > * + * { margin-top: .8rem; }
-summary { min-height: 40px; cursor: pointer; font-weight: 600; }
+main details:not([class]) { border-top: 1px solid var(--line); padding-top: .6rem; }
+main details:not([class]) > * + * { margin-top: .8rem; }
+main details:not([class]) > summary { min-height: 40px; cursor: pointer; font-weight: 600; }
 
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 legend { font-weight: 700; padding: 0; margin-bottom: .5rem; }

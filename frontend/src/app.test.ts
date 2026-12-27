@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { S } from './i18n';
+import { districtName, S } from './i18n';
 import { measure } from './photo';
 import { CONSENTS, OPTIONS, SKIP_REASONS } from './vocab';
 
@@ -11,6 +12,12 @@ describe('words', () => {
       expect(new Set(blanks).size, key).toBe(1);
       expect(words.every((w) => w.trim()), key).toBe(true);
     }
+  });
+  it('name every district the server knows', () => {
+    const python = readFileSync('../backend/app/vocab.py', 'utf8');
+    const names = [...python.slice(python.indexOf('DISTRICTS')).matchAll(/"([\w -]+)": \(/g)].map((m) => m[1]);
+    expect(names).toHaveLength(34);
+    for (const n of names) for (const l of ['gu', 'hi'] as const) expect(districtName(l, n)).not.toBe(n);
   });
   it('cover every answer, reason and permission', () => {
     for (const [f, options] of Object.entries(OPTIONS)) {

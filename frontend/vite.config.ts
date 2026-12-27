@@ -27,6 +27,7 @@ function offline(): Plugin {
 export default defineConfig({
   plugins: [react(), offline()],
   server: { proxy: { '/api': 'http://localhost:8000' } },
+  build: { assetsInlineLimit: 0 }, // the page's security policy does not allow fonts inside the stylesheet
   worker: { format: 'es' },
   test: { include: ['src/**/*.test.ts'] },
 } as Parameters<typeof defineConfig>[0]);
