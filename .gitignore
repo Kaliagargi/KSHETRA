@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/
+node_modules/
+dist/
+data/
+test-results/
+playwright-report/
+ml/data/
+ml/runs/
+*.onnx
