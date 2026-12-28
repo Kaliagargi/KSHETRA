@@ -51,7 +51,7 @@ export function Research({ rows }) {
       <p>{new Set(rows.map(r=>r.group)).size} growers · {new Set(rows.flatMap(r=>r.images)).size} distinct image hashes</p>
       <p>{rows.filter(r=>r.rounds>1).length} reassessed · {rows.filter(r=>r.initial[0]!==r.final[0]).length} changed leading hypothesis</p>
       <p>{Math.round(rows.reduce((s,r)=>s+r.latency,0)/rows.length)} ms mean final latency</p>
-      <p>{comparable.length ? overlap+" of "+comparable.length+" comparable reviews share a possible cause with Gemini." : "No comparable reviews."} Agreement does not establish diagnostic accuracy.</p>
+      <p>{comparable.length ? overlap+" of "+comparable.length+" comparable reviews agree with the AI on at least one possible cause." : "No comparable reviews."} Agreement does not establish diagnostic accuracy.</p>
       <p>Group by grower and repeated photos before splitting. Check for near copies manually. Export excludes images, location and free text.</p>
       <div className="ck-row">{["csv","json"].map(f=><button key={f} onClick={()=>download(rows,f)}>Export {f.toUpperCase()}</button>)}</div>
     </>}

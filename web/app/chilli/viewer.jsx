@@ -44,7 +44,7 @@ export function Viewer({ photos, result, t }) {
       <button aria-pressed={!overlay || !regions.length} onClick={()=>setOverlay(false)}>{t("Original|मूल|મૂળ")}</button>
       <button disabled={!regions.length} aria-pressed={overlay && !!regions.length} onClick={()=>setOverlay(true)}>{t("Regions|क्षेत्र|વિસ્તાર")}</button>
     </div>
-    {result && <p className="ck-muted">{regions.length ? t("Gemini marked|Gemini संकेत|Gemini નિશાન")+" · "+regions.map(r=>t(r.sign)).join(", ") :
+    {result && <p className="ck-muted">{regions.length ? t("AI highlights|एआई के संकेत|AI દ્વારા દર્શાવેલા ભાગો")+" · "+regions.map(r=>t(r.sign)).join(", ") :
       t("No regions returned for this view.|इस फोटो में क्षेत्र नहीं मिले।|આ ફોટામાં વિસ્તાર મળ્યા નથી.")}</p>}
     {overlay && regions.length>0 && <label className="ck-controls">{t("Opacity|अपारदर्शिता|અપારદર્શિતા")} {opacity}%
       <input type="range" value={opacity} onChange={e=>setOpacity(+e.target.value)}/></label>}
@@ -59,7 +59,7 @@ export function Result({ round, t }) {
     <div className="ck-row"><strong className="ck-tag">{t("AI observation|एआई अवलोकन|AI અવલોકન")}</strong><span className="ck-pill">{t(r.state)}</span></div>
     <h2>{t(r.signs[0] || r.state)}</h2>
     <p>{r.signs.slice(1).map(t).join(" · ")}</p>
-    <p className="ck-muted">{round.model} · {(round.ms/1000).toFixed(2)} s · {new Date(round.at).toLocaleString()}</p>
+    <p className="ck-muted">{(round.ms/1000).toFixed(2)} s · {new Date(round.at).toLocaleString()}</p>
     <p className="ck-note">{t("Preliminary only. Ask a specialist before spraying or removing plants.|शुरुआती जाँच। छिड़काव या पौधे हटाने से पहले विशेषज्ञ से पूछें।|પ્રાથમિક તપાસ. છંટકાવ કે છોડ દૂર કરતાં પહેલાં નિષ્ણાતને પૂછો.")}</p>
     {r.possibilities.length>0 && <h3>{t("What could explain this?|संभावित कारण|સંભવિત કારણો")}</h3>}
     {r.possibilities.map(p=><div key={p.cause} className="ck-cause">

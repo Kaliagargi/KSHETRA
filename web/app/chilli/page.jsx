@@ -39,7 +39,16 @@ function Pilot() {
     },body:JSON.stringify(payload),cache:"no-store"});
     if (!response.headers.get("content-type")?.includes("application/json")) throw Error("Service unavailable.");
     const data = await response.json();
-    if (!response.ok) throw Error(data.error || "Request failed.");
+    if (!response.ok) {
+      // Server diagnostics may include the provider name or deployment settings.
+      const unavailable = {
+        429: "Too many checks. Please try again later.",
+        502: "No reliable result returned. Try a clearer photo or retry later.",
+        503: "Analysis is unavailable. Please check the server setup or retry later.",
+        504: "Analysis timed out. Please try again."
+      };
+      throw Error(unavailable[response.status] || data.error || "Request failed.");
+    }
     return data;
   },[me.csrf_token]);
   useEffect(()=>{
@@ -103,8 +112,8 @@ function Pilot() {
     ...(staff?{queue:"Review queue",research:"Research"}:{}) };
   const consents = {
     process:"Process and save this case on the pilot server.|इस केस को सर्वर पर जाँचें और सहेजें।|આ કેસ સર્વર પર તપાસો અને સાચવો.",
-    gemini:"Send all photos, details and answers to Google Gemini for this check.|इस जाँच के लिए सभी फोटो और जानकारी Google Gemini को भेजें।|આ તપાસ માટે બધા ફોટા અને માહિતી Google Gemini ને મોકલો.",
-    weather:"Optional · Use approximate location with Open-Meteo and send weather to Gemini.|वैकल्पिक · अनुमानित स्थान से Open-Meteo का मौसम Gemini को भेजें।|વૈકલ્પિક · અંદાજિત સ્થાનથી Open-Meteo નું હવામાન Gemini ને મોકલો."
+    gemini:"Send all photos, details and answers to Google’s AI service for this check.|इस जाँच के लिए सभी फ़ोटो, जानकारी और जवाब Google की एआई सेवा को भेजें।|આ તપાસ માટે બધા ફોટા, વિગતો અને જવાબો Google ની AI સેવાને મોકલો.",
+    weather:"Optional · Use approximate location with Open-Meteo and send weather to the AI service.|वैकल्पिक · अनुमानित स्थान से Open-Meteo का मौसम एआई सेवा को भेजें।|વૈકલ્પિક · અંદાજિત સ્થાનથી Open-Meteo નું હવામાન AI સેવાને મોકલો."
   };
   return <main className="ck" lang={["en","hi","gu"][lang]}>
     <fieldset disabled={busy}>
@@ -197,7 +206,7 @@ function Pilot() {
               </div>
               {Object.entries(consents).map(([k,label])=><label key={k} className="ck-choice">
                 <input type="checkbox" checked={!!permissions[k]} onChange={e=>permit({...permissions,[k]:e.target.checked})}/>{t(label)}</label>)}
-              {list && !list.ready && <p className="ck-note">{t("Server setup needed|सर्वर सेटअप आवश्यक|સર્વર સેટઅપ જરૂરી")} · GEMINI_API_KEY</p>}
+              {list && !list.ready && <p className="ck-note">{t("AI analysis needs server setup|एआई जाँच के लिए सर्वर सेटअप आवश्यक है|AI તપાસ માટે સર્વર સેટઅપ જરૂરી છે")}</p>}
               <button className="ck-primary" disabled={!list?.ready || !total || !permissions.process || !permissions.gemini} onClick={analyse}>
                 {busy?"…":t(report?"Reassess and save|फिर जाँचें और सहेजें|ફરી તપાસો અને સાચવો":"Analyse and save|जाँचें और सहेजें|તપાસો અને સાચવો")} →
               </button>
