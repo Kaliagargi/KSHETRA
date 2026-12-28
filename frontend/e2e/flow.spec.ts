@@ -42,7 +42,19 @@ async function staff(browser: Browser, login: string) {
   return page;
 }
 
+/** Phone storage that takes a while, so that "Saved on this phone" must not show too early. */
+const slowStorage = (page: Page) => page.addInitScript(() => {
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (value, key) {
+    const request = put.call(this, value, key), end = Date.now() + 700;
+    const hold = () => { if (Date.now() < end) this.count().onsuccess = hold; };
+    hold();
+    return request;
+  };
+});
+
 test('a real report: photos, questions, blind review, export, withdrawal', async ({ page, browser }) => {
+  await slowStorage(page);
   await open(page);
   await expect(button(page, 'Start my report')).toBeDisabled();
   await page.getByLabel(/A specialist may see/).check();

@@ -19,6 +19,8 @@ export function Wizard() {
   const live = useRef<Draft | null>(null); // the newest draft, also for work that is still running
   const [config, setConfig] = useState<Config | null>(null);
   const [stored, setStored] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const newestSave = useRef(0);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [done, setDone] = useState<{ sent: CaseFull; lost: string[] } | null>(null);
   const [sending, setSending] = useState(false);
@@ -35,9 +37,13 @@ export function Wizard() {
 
   /** Shows the draft again and stores it on the phone, if that is allowed. */
   const keep = useCallback(async () => {
-    const now = live.current!;
+    const now = live.current!, mine = ++newestSave.current;
     setD({ ...now });
-    setStored(await saveDraft(now));
+    setSaving(true);
+    const ok = await saveDraft(now);
+    if (mine !== newestSave.current) return; // a later change is still being stored
+    setStored(ok);
+    setSaving(false);
   }, []);
   const edit = useCallback((change: (x: Draft) => void) => { change(live.current!); keep(); }, [keep]);
 
@@ -97,7 +103,7 @@ export function Wizard() {
         {d.step === 5 && <Clarify {...step} keep={keep} />}
         {d.step === 6 && <Review d={d} sending={sending} stored={stored} send={send} fix={to} />}
         {error && <Alert>{error}</Alert>}
-        {d.step > 1 && <p className="saved" role="status">{t(stored ? 'onPhone' : 'notSaved')}</p>}
+        {d.step > 1 && <p className="saved" role="status">{saving ? '…' : t(stored ? 'onPhone' : 'notSaved')}</p>}
       </main>
     </>
   );
