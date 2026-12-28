@@ -1,7 +1,9 @@
 """Checks the parts around training. No model is trained here, and no dataset is downloaded."""
+import csv
 import io
 import json
 
+import field
 import numpy as np
 import pytest
 from data import CLASSES, Photos, class_of, index, prepare
@@ -88,3 +90,24 @@ def test_export_runs_in_the_server(kind, tmp_path, monkeypatch, photos):
     monkeypatch.setattr(settings, "model_dir", "")
     baseline._load.cache_clear()
     assert json.loads((tmp_path / "m" / "model.json").read_text())["size"] == 224
+
+
+def test_field_photos_keep_disagreement_and_count_copies_once(tmp_path):
+    (tmp_path / "images").mkdir()
+    for n in range(1, 6):
+        picture(n).save(tmp_path / "images" / f"{n}.jpg")
+    picture(1).resize((200, 162)).save(tmp_path / "images" / "6.jpg")
+    said = [(1, "Chilli", "Leaf Curl Virus"), (2, "Chili", "Thrips; Mites"), (3, "Chilli", "Thrips"),
+            (3, "Chilli", "Leaf Curl Virus"), (4, "Chilli", "Leaf Curl Virus; Thrips"), (5, "Tomato", "Healthy"),
+            (6, "Chilli", "Healthy")]
+    (tmp_path / "annotations.csv").write_text(
+        "image_file,crop,diagnosis\n" + "".join(f"images/{n}.jpg,{c},{d}\n" for n, c, d in said))
+    rows = field.photos(tmp_path)
+    assert [r["kind"] for r in rows] == ["experts_differ", "thrips_or_mites_no_virus", "experts_differ",
+                                         "virus_with_others", "experts_differ"]
+    assert [r["copy"] for r in rows] == [False, False, False, False, True]
+    field.write_manifest(tmp_path, rows, tmp_path / "m.csv")
+    with (tmp_path / "m.csv").open(newline="") as f:
+        lines = list(csv.DictReader(f))
+    assert lines[2]["source_label"] == "Thrips | Leaf Curl Virus" and lines[4]["exclusion_reason"]
+    assert all(x["observed_feature"] == "" for x in lines)
