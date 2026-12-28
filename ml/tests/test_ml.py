@@ -111,3 +111,8 @@ def test_field_photos_keep_disagreement_and_count_copies_once(tmp_path):
         lines = list(csv.DictReader(f))
     assert lines[2]["source_label"] == "Thrips | Leaf Curl Virus" and lines[4]["exclusion_reason"]
     assert all(x["observed_feature"] == "" for x in lines)
+    with pytest.raises(SystemExit):
+        field.read_marks(tmp_path / "m.csv", rows)
+    (tmp_path / "marked.csv").write_text(
+        "original_id,observed_feature\n" + "".join(f"{r['path']},unclear\n" for r in rows))
+    assert set(field.read_marks(tmp_path / "marked.csv", rows).values()) == {"unclear"}

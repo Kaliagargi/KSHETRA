@@ -2,6 +2,7 @@
 
   python field.py --data /path/to/Crop_Disease_Images                   # list the photos and what experts said
   python field.py --data /path/to/Crop_Disease_Images --run runs/cnn    # and show what a trained model says
+  ... --marks marked.csv    # also compare with a reviewer's marks: the manifest with observed_feature filled in
 
 Dataset: https://huggingface.co/datasets/DigiGreen/Crop_Disease_Images, CC BY 4.0, credit Digital Green.
 """
@@ -18,6 +19,7 @@ VERSION = "2b18be861bddeb525c83cf2d7e07eb7f649dfed9"
 CROPS = {"chilli", "chili"}
 PESTS = {"Thrips", "Mites"}
 VIRUS = "Leaf Curl Virus"
+MARKS = ("visible curl", "no visible curl", "unclear")
 COLUMNS = ["source", "version", "original_id", "file_hash", "source_label", "observed_feature", "original_group",
            "farm_group", "consent_or_licence", "attribution", "split", "exclusion_reason"]
 
@@ -70,6 +72,16 @@ def write_manifest(root: Path, rows: list[dict], out: Path) -> None:
                         "split": "field_test", "exclusion_reason": "near-identical copy" if r["copy"] else ""})
 
 
+def read_marks(path: Path, rows: list[dict]) -> dict[str, str]:
+    """The reviewer's mark for each photo. Stops if a photo is missing or a mark is not one of the three."""
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        marks = {r["original_id"]: r["observed_feature"].strip() for r in csv.DictReader(f)}
+    wrong = [r["path"] for r in rows if marks.get(r["path"]) not in MARKS]
+    if wrong:
+        raise SystemExit(f"{len(wrong)} photos have no valid mark, first {wrong[0]}. Use: {', '.join(MARKS)}")
+    return marks
+
+
 def table(kinds: list[str], guesses: list[str]) -> dict:
     out: dict[str, Counter] = {}
     for k, g in zip(kinds, guesses, strict=True):
@@ -81,14 +93,18 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--data", type=Path, required=True)
     p.add_argument("--run", type=Path)
+    p.add_argument("--marks", type=Path)
     p.add_argument("--out", type=Path, default=Path("runs"))
     a = p.parse_args()
     rows = photos(a.data)
     a.out.mkdir(parents=True, exist_ok=True)
     write_manifest(a.data, rows, a.out / "field-manifest.csv")
     once = [r for r in rows if not r["copy"]]
+    marks = read_marks(a.marks, rows) if a.marks else None
     print(json.dumps({"photos": len(rows), "without_copies": len(once),
                       "experts_named": dict(Counter(r["kind"] for r in once).most_common())}, indent=1))
+    if marks:
+        print(json.dumps({"reviewer_marked": dict(Counter(marks[r["path"]] for r in once).most_common())}, indent=1))
     if not a.run:
         return
     from evaluate import load, predict
@@ -103,6 +119,8 @@ def main():
               "with_unsure": table(kinds, [g if s >= cutoff else "unsure" for g, s in zip(guesses, probs.max(1), strict=True)]),
               "limit": "Expert opinions from photos, not tested plants. The model has no thrips or mite class, "
                        "so this shows how it behaves on field photos. It is not an accuracy figure."}
+    if marks:
+        result["reviewer_marked_then_model_said"] = table([marks[r["path"]] for r in once], guesses)
     (a.run / "report-field.json").write_text(json.dumps(result, indent=1))
     print(json.dumps(result, indent=1))
 

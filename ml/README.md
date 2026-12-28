@@ -29,6 +29,7 @@ model says next to what the experts named.
 - 36 of the 118 were called thrips or mites without virus. The model has no such class.
 - The photos come mostly from Andhra Pradesh, Bihar and Telangana. None of the chilli photos is from Gujarat.
 - `field-manifest.csv` leaves `observed_feature` empty until a reviewer has looked for visible curl.
+  Pass the filled-in file with `--marks` to compare the model with those marks as well.
 
 ## Steps
 
