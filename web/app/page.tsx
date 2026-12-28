@@ -14,6 +14,7 @@ export default function Home() {
       <Link className="button main" href="/fields">
         {t("home.open")}
       </Link>
+      <p><Link href="/chilli">{t("nav.chilli")} →</Link></p>
       <h2>{t("home.how")}</h2>
       <ol>
         <li>{t("home.step1")}</li>

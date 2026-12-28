@@ -10,7 +10,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run && node --test tests/chilli.check.mjs",
     "types": "openapi-typescript ../docs/openapi.json -o lib/api-types.ts"
   },
   "dependencies": {

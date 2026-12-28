@@ -62,11 +62,16 @@ services:
     build: { context: web, target: local }
     image: kshetra-web
     environment:
+      CHILLI_DB: /chilli/reports.sqlite
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       LOCAL_API_URL: http://api:8000
       MAP_STYLE_URL: ${MAP_STYLE_URL-https://tiles.openfreemap.org/styles/liberty}
+    volumes: [chilli:/chilli]
     ports: ["127.0.0.1:3000:3000"]
     depends_on: [api]
 
 volumes:
   database:
+  chilli:
   data:

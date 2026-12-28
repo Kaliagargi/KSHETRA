@@ -12,6 +12,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static .next/static
 COPY --from=build /app/public public
+RUN mkdir -m 700 /chilli && chown node:node /chilli
 USER node
 CMD ["node", "server.js"]
 

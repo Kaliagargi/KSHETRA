@@ -21,6 +21,7 @@ function Navigation() {
   const { t } = useText();
   const path = usePathname();
   const links: [string, MessageKey][] = [["/fields", "nav.fields"]];
+  links.push(["/chilli", "nav.chilli"]);
   if (me.role !== "farmer") links.push(["/centre", "nav.centre"]);
   if (me.role === "admin") links.push(["/admin", "nav.admin"]);
   links.push(["/settings", "nav.settings"]);
